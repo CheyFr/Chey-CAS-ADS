@@ -1,3 +1,17 @@
+import json
+def is_valid_notebook(path):
+    try:
+        with open(path, "r", encoding="utf-8") as f:
+            notebook = json.load(f)
+
+        return (
+            isinstance(notebook, dict)
+            and isinstance(notebook.get("cells"), list)
+            and notebook.get("nbformat") == 4
+        )
+
+    except (json.JSONDecodeError, UnicodeDecodeError):
+        return False
 """Copy repository notebooks into the Sphinx source tree and create navigation.
 
 Run from the repository root:
@@ -39,8 +53,9 @@ def main() -> None:
 
     for folder in folders:
         notebooks = sorted(
-            p for p in folder.rglob("*.ipynb")
-            if not any(part in IGNORED_DIRS for part in p.parts)
+    p for p in folder.rglob("*.ipynb")
+    if not any(part in IGNORED_DIRS for part in p.parts)
+    and is_valid_notebook(p)
         )
         if notebooks:
             groups.append((folder, notebooks))
